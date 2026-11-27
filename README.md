@@ -1,7 +1,6 @@
 # Induktionskammer – Flucht aus dem Pixel-Tresor
 
-Ein didaktisches, interaktives Escape-Room-Lernspiel zur **vollständigen Induktion** im Retro-Pixel-Art-Stil, vollständig konform als **SCORM-1.2-Paket direkt in Moodle importierbar**.
-
+Ein didaktisches, interaktives Escape-Room-Lernspiel zur **vollständigen Induktion** im Retro-Pixel-Art-Stil.
 ---
 
 ## Inhaltsverzeichnis
@@ -86,86 +85,3 @@ Dieser Befehl:
 3. Packt den gesamten Inhalt in das fertige SCORM-1.2-ZIP-Archiv:
    **`induktionskammer-scorm12.zip`**
 
-### Methode B: 1-Klick-Download direkt im Browser
-Im Spiel befindet sich oben rechts und auf dem Startbildschirm die Schaltfläche **„SCORM ZIP“**. Ein Klick darauf generiert das Archiv direkt im Browser und lädt `induktionskammer-scorm12.zip` herunter.
-
----
-
-## 6. Import in Moodle
-
-1. Melde dich in Moodle als Trainer/Dozent an.
-2. Navigiere in den gewünschten Kurs und aktiviere oben rechts **„Bearbeiten einschalten“**.
-3. Klicke im gewünschten Kursabschnitt auf **„Aktivität oder Material anlegen“**.
-4. Wähle **Lernpaket (SCORM)** aus.
-5. Konfiguration der Aktivität:
-   - **Name:** *Induktionskammer – Flucht aus dem Pixel-Tresor*
-   - **Paketdatei:** Ziehe die Datei `induktionskammer-scorm12.zip` per Drag-and-Drop in den Dateibereich.
-   - **Darstellung:**
-     - *Neues Fenster:* Nein (im gleichen Fenster oder neues Fenster nach Wunsch)
-     - *Breite:* 100%, *Höhe:* 750px
-   - **Bewertung:**
-     - *Bewertungsmethode:* Höchste Bewertung (oder Letzter Versuch)
-     - *Höchstbewertung:* 40
-   - **Aktivitätsabschluss:**
-     - *Als abgeschlossen markieren, wenn:* Bedingungen erfüllt sind
-     - *Bestehen erforderlich:* Ja (Mindestpunktzahl 30)
-6. Klicke auf **„Speichern und zum Kurs“**.
-
----
-
-## 7. SCORM-1.2-Kommunikation & Notenbuch
-
-Die Anwendung implementiert einen fehlertoleranten SCORM-1.2-Treiber (`src/services/scorm12.ts`):
-
-- **API-Suche:** Rekursive Suche nach `window.API` in `window`, über bis zu 15 Elternebenen (`parent`), im obersten Fenster (`top`) und im Opener-Fenster (`opener`).
-- **Verwendete CMI-Elemente:**
-  - `cmi.core.lesson_status`: `'incomplete'` (während des Spiels), `'passed'` (nach Abschluss aller Räume mit $\ge 30$ Punkten).
-  - `cmi.core.score.raw`: Punktestand (0 bis 40).
-  - `cmi.core.score.min`: `0`
-  - `cmi.core.score.max`: `40`
-  - `cmi.core.lesson_location`: Speichert den aktuellen Raum (`'room-1'`, `'room-2'`, `'room-3'`, `'map'`).
-  - `cmi.suspend_data`: Kompaktes JSON (unter 4.096 Zeichen) mit gelösten Räumen, Einzelwertungen und Versuchen.
-  - `cmi.core.exit`: `'suspend'` bei Unterbrechung, `''` bei vollem Abschluss.
-- **Offline / LocalStorage Fallback:** Wird die Anwendung außerhalb eines LMS (z. B. im lokalen Browser) gestartet, schaltet sie automatisch auf `localStorage` um. Alle Spielfortschritte bleiben erhalten.
-- **Sicherheitsvorkehrungen:** Vermeidet doppelte `LMSInitialize`-Aufrufe (React StrictMode-fest) und sichert den Spielstand bei `beforeunload` und `pagehide` per `LMSCommit` und `LMSFinish` ab.
-
----
-
-## 8. Projektstruktur
-
-```
-├── public/
-│   └── imsmanifest.xml           # SCORM 1.2 Manifest für Moodle
-├── scripts/
-│   └── build-scorm.js            # Node.js Packager-Skript für ZIP-Export
-├── src/
-│   ├── components/
-│   │   ├── pixel/
-│   │   │   ├── PixelDoor.tsx     # Animierte 16-Bit Pixel-Tür
-│   │   │   ├── PixelChest.tsx    # Der finale Pixel-Tresor
-│   │   │   ├── PixelKey.tsx      # Goldener Pixel-Schlüssel
-│   │   │   └── PixelTorch.tsx    # Flackernde Dungeon-Fackel
-│   │   ├── CompletionScreen.tsx  # Tresor-Öffnung & Abschlussauswertung
-│   │   ├── FeedbackPanel.tsx     # Didaktisches Fehler- & Hinweissystem
-│   │   ├── FormulaTile.tsx       # Interaktive KaTeX-Formelkarten
-│   │   ├── InstructionModal.tsx  # Anleitung zur vollständigen Induktion
-│   │   ├── MathFormula.tsx       # Lokaler KaTeX-Renderer
-│   │   ├── ProofBuilder.tsx      # Beweisbaukasten für IA, IV, IS & Schluss
-│   │   ├── RoomMap.tsx           # Raumkarte mit den 3 Portalen
-│   │   ├── RoomScreen.tsx        # Aktive Induktionskammer
-│   │   ├── RoomSuccessModal.tsx  # Sieges-Animation bei Kammerabschluss
-│   │   ├── ScormExportModal.tsx  # In-Browser ZIP-Export & Moodle-Hilfe
-│   │   └── StartScreen.tsx       # Startmenü mit Retro-Portal & Audio-Toggle
-│   ├── data/
-│   │   └── exercises.ts          # Exakte mathematische Formeln & Distraktoren
-│   ├── services/
-│   │   ├── scorm12.ts            # Vollständige SCORM 1.2 Moodle-API-Bridge
-│   │   └── soundEffects.ts       # 8-Bit Web Audio API Synthesizer
-│   ├── App.tsx                   # Spielzustand, Router & Persistenz
-│   ├── index.css                 # Pixel-Border, Scanlines & Tailwind
-│   └── main.tsx                  # Einstiegspunkt & KaTeX CSS
-├── index.html                    # HTML5 Entrypoint mit relativen Pfaden
-├── package.json
-├── tsconfig.json
-└── vite.config.ts                # base: './' für relatives Bundling
-```
