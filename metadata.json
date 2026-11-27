@@ -1,0 +1,6 @@
+{
+  "name": "Induktionskammer – Flucht aus dem Pixel-Tresor",
+  "description": "Ein interaktives Retro-Pixel-Art-Lernspiel zur vollständigen Induktion mit SCORM-1.2-Integration für Moodle.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
